@@ -1,0 +1,12 @@
+services:
+  jupyter:
+    build: .
+    image: f1-practice-project
+    ports:
+      # only reachable from your own computer, since Jupyter runs without a password
+      - "127.0.0.1:8888:8888"
+    volumes:
+      - ./notebooks:/project/notebooks
+      - ./data:/project/data
+    environment:
+      - F1_DATA_DIR=/project/data
