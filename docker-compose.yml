@@ -1,12 +1,16 @@
 services:
   jupyter:
-    build: .
-    image: f1-practice-project
+    build:
+      context: .
+      args:
+        # Linux only: your user id (`id -u`), if it isn't 1000. see the README
+        HOST_UID: ${HOST_UID:-1000}
+    image: f1-podium-project
     ports:
       # only reachable from your own computer, since Jupyter runs without a password
       - "127.0.0.1:8888:8888"
     volumes:
-      - ./notebooks:/project/notebooks
-      - ./data:/project/data
+      # the whole project, so notebooks, data/, plots/ and docs/ are all shared with your computer
+      - .:/project
     environment:
       - F1_DATA_DIR=/project/data

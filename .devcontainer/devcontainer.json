@@ -1,5 +1,5 @@
 {
-  "name": "F1 practice project",
+  "name": "F1 podium project",
   "build": {
     "dockerfile": "../Dockerfile",
     "context": ".."
@@ -8,6 +8,10 @@
   // open the project at /project inside the container, so the paths match the Dockerfile
   "workspaceMount": "source=${localWorkspaceFolder},target=/project,type=bind",
   "workspaceFolder": "/project",
+
+  // the image's normal (non-root) user; on Linux VS Code gives it your own uid,
+  // so files created in the container belong to you
+  "remoteUser": "f1",
 
   "containerEnv": {
     "F1_DATA_DIR": "/project/data"
