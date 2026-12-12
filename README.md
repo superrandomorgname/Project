@@ -1,6 +1,6 @@
 # Predicting the F1 podium from the starting grid
 
-Final group project for Math 5465 (Mathematics of Machine Learning and Data Analysis, University of Minnesota). The question: can the podium finishers of a Formula 1 race be predicted from the starting grid, and do other pre-race variables (qualifying, practice pace, recent form, weather, team) make the prediction better? The analysis uses the 2023 to 2025 seasons (70 races) and implements every model from scratch in NumPy.
+Final group project for Math 5465 (Mathematics of Machine Learning and Data Analysis, University of Minnesota). The question: can the podium finishers of a Formula 1 race be predicted from the starting grid, and do other pre-race variables (qualifying, practice pace, recent form, weather, team) make the prediction better? The analysis uses the 2023 to 2025 seasons (70 races), implements every model from scratch in NumPy, and finally tries the models on the first three races of 2026.
 
 **Just want to see the results?** Open [`docs/F1_Podium_Project_report.html`](docs/F1_Podium_Project_report.html) in a browser (download it first if you are on GitHub). It is the full notebook with all charts, no code, and needs no installation or internet connection. [`docs/F1_Podium_Project.html`](docs/F1_Podium_Project.html) is the same with the code shown.
 
@@ -13,7 +13,8 @@ Final group project for Math 5465 (Mathematics of Machine Learning and Data Anal
 5. [Data and the API cache](#data-and-the-api-cache)
 6. [Charts](#charts)
 7. [HTML export](#html-export)
-8. [Troubleshooting](#troubleshooting)
+8. [Changes from the reference script](#changes-from-the-reference-script)
+9. [Troubleshooting](#troubleshooting)
 
 ## Repo layout
 
@@ -26,8 +27,10 @@ f1-project/
 │   ├── ff1_cache/openf1/           #   saved OpenF1 answers (practice laps, weather, sessions)
 │   ├── ff1_cache/jolpica/          #   saved Jolpica answers (schedules, grid, results, qualifying)
 │   ├── f1_podium_results_2023_2025.parquet
-│   └── f1_weather_2023_2025.parquet
-├── plots/                          # charts 01 to 11, saved by the notebook as interactive HTML
+│   ├── f1_weather_2023_2025.parquet
+│   ├── f1_podium_results_2026_r1_r3.parquet   # the three 2026 races of section 8
+│   └── f1_weather_2026_r1_r3.parquet
+├── plots/                          # charts 01 to 12, saved by the notebook as interactive HTML
 ├── docs/                           # HTML exports of the notebook (see "HTML export")
 ├── scripts/
 │   └── export_html.py              # runs the notebook and writes the files in docs/
@@ -123,7 +126,7 @@ VS Code builds a container with Python 3.12 and every package, and runs the note
 3. **File > Open Folder** and pick the `f1-project` folder.
 4. Click **Reopen in Container** when VS Code offers it. Or open the command palette (`Ctrl+Shift+P`, or `Cmd+Shift+P` on macOS) and run **Dev Containers: Reopen in Container**. The first build takes one to three minutes; after that it opens in seconds.
 5. Open `notebooks/F1_Podium_Project.ipynb`. If VS Code asks for a kernel, pick **Python 3.12** (`/usr/local/bin/python`).
-6. Click **Run All**. With the cached data it finishes in about 10 seconds.
+6. Click **Run All**. With the cached data it finishes in about 30 seconds.
 
 The project folder is shared with the container, so notebook edits, data, charts and exports stay on your computer. To leave the container: command palette > **Dev Containers: Reopen Folder Locally**.
 
@@ -207,13 +210,13 @@ The notebook collects its data from two free APIs:
 - **Jolpica** (the community replacement for the Ergast API), through FastF1's `Ergast` interface: schedules, starting grid, finishing positions, DNF status, teams, qualifying.
 - **OpenF1**: practice lap times, track weather and session lists. Its free history starts in 2023, which is why the project covers 2023 to 2025.
 
-**The cache.** Every API answer is saved in `data/ff1_cache/` (`jolpica/` and `openf1/`, one file per request) the first time it is fetched. After that it is read from disk, without any network access or waiting. The cleaned tables are also saved as `data/f1_podium_results_2023_2025.parquet` and `data/f1_weather_2023_2025.parquet`.
+**The cache.** Every API answer is saved in `data/ff1_cache/` (`jolpica/` and `openf1/`, one file per request) the first time it is fetched. After that it is read from disk, without any network access or waiting. The cleaned tables are also saved as `data/f1_podium_results_2023_2025.parquet` and `data/f1_weather_2023_2025.parquet`, and the 2026 races of section 8 as `data/f1_podium_results_2026_r1_r3.parquet` and `data/f1_weather_2026_r1_r3.parquet`. `REBUILD` applies to both.
 
-**First run with an empty `data/` folder.** The notebook makes roughly 145 Jolpica requests and 380 OpenF1 requests. It spaces them out to stay under the free rate limits (Jolpica one per second, OpenF1 about 24 per minute), so expect **20 to 30 minutes**. It prints each race as it goes. If it is interrupted, just run it again: everything already downloaded is reused.
+**First run with an empty `data/` folder.** The notebook makes roughly 150 Jolpica requests and 400 OpenF1 requests. It spaces them out to stay under the free rate limits (Jolpica one per second, OpenF1 about 24 per minute), so expect **20 to 30 minutes**. It prints each race as it goes. If it is interrupted, just run it again: everything already downloaded is reused.
 
 **`REBUILD`.** The first line of the collection cell (in section 1, "Collection") is `REBUILD = False`:
 
-- `False` (default): if the saved parquet tables exist, they are loaded and collection is skipped. With the shared `data/` folder, the whole notebook runs in about 10 seconds.
+- `False` (default): if the saved parquet tables exist, they are loaded and collection is skipped. With the shared `data/` folder, the whole notebook runs in about 30 seconds.
 - `True`: the tables are rebuilt from the API answers. Answers already in the cache are not downloaded again, so this is still quick. Only requests missing from the cache go to the APIs.
 
 **Reusing an existing `data/` folder.** `data/` is not in git, so get a copy from a teammate or the group's shared drive, and copy the **whole folder**, including `ff1_cache/` with its `openf1/` and `jolpica/` subfolders, into the project as `data/`. **Never delete `data/`**: rebuilding it from scratch takes 20 to 30 minutes.
@@ -225,7 +228,7 @@ The older `f1_results_2023_2024.parquet` and `f1_weather_2023_2024.parquet` file
 
 ## Charts
 
-Each chart is shown in the notebook and also saved as an interactive HTML file in `plots/`, numbered `01` to `11` (for example `plots/01_podium_by_grid.html`). Open them in any browser. These files load plotly.js from the internet, so they need a connection. The [HTML export](#html-export) works offline.
+Each chart is shown in the notebook and also saved as an interactive HTML file in `plots/`, numbered `01` to `12` (for example `plots/01_podium_by_grid.html`). Open them in any browser. These files load plotly.js from the internet, so they need a connection. The [HTML export](#html-export) works offline.
 
 **Saving a chart as PNG** (for the report or slides): hover over the chart and click the **camera icon** ("Download plot as a png") in the toolbar at its top right. This works in the notebook, in the `plots/` files and in the HTML export. The PNG is saved at twice the screen resolution to your browser's downloads folder.
 
@@ -247,7 +250,7 @@ Run it from the project folder:
 | Virtual environment, macOS/Linux | `python scripts/export_html.py` (with `.venv` active) |
 | Virtual environment, Windows | `python scripts\export_html.py` (with `.venv` active) |
 
-It takes about 10 seconds with the cached data. Options:
+It takes about 30 seconds with the cached data. Options:
 
 - `--no-execute` exports the outputs already saved in the notebook without running it. This is useful if the data folder isn't available.
 - `--out-dir FOLDER` writes the files somewhere other than `docs/`.
@@ -257,6 +260,33 @@ The exported pages print the path of the data folder they were run with. Export 
 Why a script and not plain `jupyter nbconvert --to html`: plotly charts are saved in the notebook in a format that only a live Jupyter session draws, so a plain export leaves the charts blank. The script converts each chart to regular HTML and embeds plotly.js once.
 
 Math formulas in the markdown cells are typeset by MathJax, which loads from the internet. Offline, they show as raw `$...$` text; everything else, including the charts, works offline.
+
+## Changes from the reference script
+
+The group also has a reference script (scikit-learn, one `.py` file) that was updated in December to switch its weather source from Open-Meteo to OpenF1 and to predict the first three races of 2026. Its models did not change: they are still scikit-learn's. The notebook already used OpenF1 weather, so these are the parts that were brought over, written from scratch like the rest of the notebook:
+
+| Change | Where in the notebook |
+|---|---|
+| **Kernel SVM (RBF)**: soft-margin SVM with the squared hinge loss, solved by gradient descent on the kernel coefficients | section 4, and in every comparison table |
+| **Kernel PCA + k-NN**: RBF kernel, centered kernel matrix, eigendecomposition, then the same k-NN as PCA + k-NN | section 4 |
+| **Neural network**: one hidden layer of tanh units, sigmoid output, trained by gradient descent with hand-written backpropagation | section 4 |
+| **Track temperature** (`RaceTrackTemp`) as a feature in the conditions group. It was already collected but not used | section 2 |
+| **2026 rounds 1 to 3**: predictions for Australia, China and Japan, compared with the real podiums, with chart 12 | section 8 (new) |
+
+With these, the notebook covers the syllabus methods the reference script has (kernel SVM, kernel PCA, neural networks) without using scikit-learn.
+
+Notes on how they were brought over:
+
+- The reference script types the 2026 grids, results and weather into the code. The notebook downloads them from Jolpica and OpenF1 instead, through the same cached helpers as the 2023 to 2025 data, so they get practice pace and recent form like every other race. (The typed-in grids and podiums matched Jolpica.)
+- Team columns are left out for 2026: they describe 2023 to 2025 cars, and 2026 has new rules and two new teams. Audi is treated as Sauber's successor (`TEAM_LINEAGE`) for team form.
+- The collection, weather and feature steps are now functions (`collect_race`, `weather_row`, `build_features`) so section 8 reuses them. Their output for 2023 to 2025 is unchanged.
+
+Results after the changes, as in `docs/`:
+
+- Cross-validated podium hit rate on the 60 development races: kernel SVM 73.9% (now the best method), L1 logistic 73.3%, lasso 72.8%, kernel PCA + k-NN 72.2%, neural net 71.7%, grid baseline 68.9%.
+- Held-out test races: kernel SVM 70.0%, tied with least squares and LDA. Kernel PCA + k-NN scored 60.0%, the neural net 66.7%, and the grid baseline 66.7%.
+- 2026 rounds 1 to 3: in Australia and Japan every approach got 2 of the 3 podium places. In China the grid baseline, least squares and LDA got all 3 (78% over the three races); the other methods picked Piastri over Hamilton because of McLaren's 2025 form, and Piastri did not start (67%). With only nine podium places, this is an illustration, not evidence for or against any method.
+- Track temperature changed little: the L1 model sets its weight to zero.
 
 ## Troubleshooting
 
